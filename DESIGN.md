@@ -1,26 +1,26 @@
 ---
 version: alpha
 name: "C 盘清理"
-description: "以磁盘容量条为视觉锚点的 Windows 清理工具"
+description: "以磁盘容量环和可用空间为核心的 Windows 清理工具"
 colors:
   primary: "#076D60"
-  background: "#F0F4F4"
+  background: "#F3F7F7"
   surface: "#FFFFFF"
   ink: "#142D30"
-  muted: "#486466"
-  line: "#D5E2E2"
+  muted: "#50686C"
+  line: "#DCE7E6"
   disk: "#10393A"
-  capacity: "#88DDC3"
-  capacity-track: "#326061"
+  capacity: "#8AF0CC"
+  capacity-track: "#3A6465"
   selected: "#E3F3EE"
   danger: "#A83434"
 typography:
   sans:
     fontFamily: "Segoe UI, Microsoft YaHei UI"
 rounded:
-  control: "6px"
-  panel: "9px"
-  capacity: "11px"
+  control: "8px"
+  panel: "12px"
+  capacity: "15px"
 spacing:
   window-inset: "26px"
   panel-inset: "16px"
@@ -35,11 +35,11 @@ components:
 
 ## Overview
 
-简体中文 Windows 桌面工具，面向需要检查 C 盘占用并手动释放空间的用户。磁盘面板在两个标签上方持续显示已用比例和可用容量。配色和共享控件以 `src/DiskCleaner/Theme.xaml` 为准。
+简体中文 Windows 桌面工具，面向需要检查 C 盘占用并手动释放空间的用户。顶部导航切换清理和大文件两项任务。两页共用容量环、可用空间数字和扫描入口。配色和共享控件以 `src/DiskCleaner/Theme.xaml` 为准。
 
 ## Colors
 
-深青色用于磁盘面板，薄荷色显示已用容量。浅青色标示选中类别，深绿用于扫描和清理入口，红色只用于确认窗口中的永久删除。
+深青色用于磁盘面板和当前标签，薄荷色显示已用容量并突出扫描入口。浅青色标示选中类别和文件，深绿用于清理和定位，红色标识删除动作和不可恢复提示。
 
 ## Typography
 
@@ -47,7 +47,7 @@ components:
 
 ## Layout
 
-垃圾清理页左侧是类别，右侧是该类别的文件明细。大文件页使用通栏表格。两页共用磁盘概览和底部进度区域，表格在各自面板内滚动。
+垃圾清理页先列出清理范围和目录。扫描完成后左侧显示类别与大小，右侧显示当前类别的文件明细，底部汇总已勾选项。大文件页将大小筛选放在列表上方，有结果时显示通栏表格和操作栏。两页共用底部进度区域，表格在各自面板内滚动。
 
 ## Elevation & Depth
 
@@ -55,13 +55,13 @@ components:
 
 ## Shapes
 
-按钮使用 6 DIP 圆角，面板使用 9 DIP 圆角，容量卡使用 11 DIP 圆角。保留 Windows 原生窗口边框。
+按钮使用 8 DIP 圆角，面板使用 12 DIP 圆角，容量卡使用 15 DIP 圆角。保留 Windows 原生窗口边框。
 
 程序和窗口使用同一枚磁盘图标，沿用主界面的深青底和薄荷色磁盘轮廓。ICO 包含 16 至 256 像素的尺寸，用于标题栏、任务栏和资源管理器。
 
 ## Components
 
-按钮、标签、列表选择和表格样式由主题资源字典共享。下拉框、复选框和滚动条采用 WPF 原生控件，表格列支持排序，长路径可在提示中查看。删除确认默认聚焦取消。扫描可取消，批量删除期间显示处理进度。磁盘图标和容量条提供概览，旁边的文字给出相同信息。
+按钮、标签、列表选择和表格样式由主题资源字典共享。下拉框、复选框和滚动条采用 WPF 原生控件，表格列支持排序，长路径可在提示中查看。删除确认默认聚焦取消，单个文件路径自动换行并可滚动。扫描可取消，批量删除期间显示处理进度。容量环中心给出已用百分比。
 
 ## Do's and Don'ts
 

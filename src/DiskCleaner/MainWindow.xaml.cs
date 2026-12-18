@@ -23,6 +23,16 @@ public partial class MainWindow : Window
         return dialog.ShowDialog() == true;
     }
 
+    private void OnCategoryClick(object sender, RoutedEventArgs args)
+    {
+        // 鼠标直接勾选时，列表默认不会切换当前行，明细应跟随刚勾选的类别。
+        if (sender is CheckBox { IsChecked: true, DataContext: CleanupGroupViewModel group }
+            && DataContext is MainViewModel model)
+        {
+            model.SelectedGroup = group;
+        }
+    }
+
     private void OnLargeSelectionChanged(object sender, SelectionChangedEventArgs args)
     {
         if (ReferenceEquals(args.Source, LargeGrid) && DataContext is MainViewModel model)

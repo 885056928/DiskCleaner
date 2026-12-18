@@ -63,8 +63,8 @@ internal sealed class MainViewModel : INotifyPropertyChanged
     private string driveUsage = "暂时无法读取 C 盘容量";
     private string driveFree = "—";
     private double drivePercent;
-    private string cleanupStatus = "点击「扫描清理项」查看可清理文件。";
-    private string largeStatus = "点击「扫描大文件」查看文件列表。";
+    private string cleanupStatus = "";
+    private string largeStatus = "";
     private string progressText = "";
     private IReadOnlyList<CleanupGroupViewModel> cleanupGroups = [];
     private IReadOnlyList<DiskFile> previewFiles = [];
@@ -78,6 +78,12 @@ internal sealed class MainViewModel : INotifyPropertyChanged
     public string DriveUsage { get => driveUsage; private set => Set(ref driveUsage, value); }
     public string DriveFree { get => driveFree; private set => Set(ref driveFree, value); }
     public double DrivePercent { get => drivePercent; private set => Set(ref drivePercent, value); }
+    public string DrivePercentText => DriveFree == "—" ? "—" : $"{DrivePercent:0}%";
+    public bool HasCleanupResults
+    {
+        get => hasCleanupResults;
+        private set => Set(ref hasCleanupResults, value);
+    }
     public string CleanupStatus { get => cleanupStatus; private set => Set(ref cleanupStatus, value); }
     public string LargeStatus { get => largeStatus; private set => Set(ref largeStatus, value); }
     public string ProgressText { get => progressText; private set => Set(ref progressText, value); }
@@ -183,11 +189,11 @@ internal sealed class MainViewModel : INotifyPropertyChanged
             var result = await Task.Run(() => DiskScanner.ScanCleanup(categories, token, progress), token);
             token.ThrowIfCancellationRequested();
             SetCleanupGroups(result);
-            hasCleanupResults = true;
+            HasCleanupResults = true;
             var count = result.Groups.Sum(group => group.Files.Count);
             var skipped = result.Groups.Sum(group => group.Skipped);
             CleanupStatus = count > 0
-                ? $"找到 {count:N0} 个文件 · {DiskFile.FormatSize(CleanupGroups.Sum(group => group.Bytes))}。选择类别查看明细。"
+                ? $"找到 {count:N0} 个文件，共 {DiskFile.FormatSize(CleanupGroups.Sum(group => group.Bytes))}。"
                 : "扫描完成，没有符合条件的文件。";
             if (skipped > 0)
             {
@@ -280,7 +286,6 @@ internal sealed class MainViewModel : INotifyPropertyChanged
         finally
         {
             // 清理后作废旧快照，下一次清理须以新扫描结果为准。
-            hasCleanupResults = false;
             ResetCleanupGroups();
             ReplaceLargeFiles([]);
             LargeStatus = "清理后请重新扫描大文件。";
@@ -353,7 +358,6 @@ internal sealed class MainViewModel : INotifyPropertyChanged
             var paths = deleted.Select(file => file.FullPath).ToHashSet(StringComparer.OrdinalIgnoreCase);
             if (CleanupGroups.Any(group => group.Group.Files.Any(file => paths.Contains(file.FullPath))))
             {
-                hasCleanupResults = false;
                 ResetCleanupGroups();
                 CleanupStatus = "部分清理项已在大文件页删除，请重新扫描清理项。";
             }
@@ -383,6 +387,7 @@ internal sealed class MainViewModel : INotifyPropertyChanged
 
     private void ResetCleanupGroups()
     {
+        HasCleanupResults = false;
         SetCleanupGroups(new CleanupScan(categories.Select(category =>
             new CleanupGroup(category, [], 0)).ToArray()), scanned: false);
     }
@@ -394,7 +399,8 @@ internal sealed class MainViewModel : INotifyPropertyChanged
             group.PropertyChanged -= OnGroupChanged;
         }
 
-        var activeName = SelectedGroup?.Name;
+        // 首次扫描优先展示有文件的类别，重新扫描时尽量保留当前查看的类别。
+        var activeName = HasCleanupResults ? SelectedGroup?.Name : null;
         var groups = scan.Groups.Select(group => new CleanupGroupViewModel(group, scanned)).ToArray();
         foreach (var group in groups)
         {
@@ -402,7 +408,7 @@ internal sealed class MainViewModel : INotifyPropertyChanged
         }
 
         CleanupGroups = groups;
-        SelectedGroup = groups.FirstOrDefault(group => group.Name == activeName)
+        SelectedGroup = groups.FirstOrDefault(group => group.Name == activeName && group.HasFiles)
             ?? groups.FirstOrDefault(group => group.HasFiles) ?? groups.FirstOrDefault();
         Notify(nameof(SelectedSummary));
         CleanCommand.Refresh();
@@ -430,6 +436,8 @@ internal sealed class MainViewModel : INotifyPropertyChanged
             DriveFree = "—";
             DrivePercent = 0;
         }
+
+        Notify(nameof(DrivePercentText));
     }
 
     private void SetBusy(bool value, string text)
