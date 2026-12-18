@@ -4,6 +4,8 @@ DiskCleaner 是一款中文 Windows 桌面工具，可查看 C 盘的已用和�
 
 ## 下载
 
+[v1.1.0](https://github.com/885056928/DiskCleaner/releases/tag/v1.1.0) 新增 C 盘容量环和扫描前的目录预览。勾选清理类别时，右侧会同步显示文件明细。删除单个文件前，可在确认框中滚动查看完整路径。
+
 从 [GitHub Releases](https://github.com/885056928/DiskCleaner/releases/latest) 下载 [DiskCleaner.exe](https://github.com/885056928/DiskCleaner/releases/latest/download/DiskCleaner.exe)。发布版适用于 Windows x64，已包含 .NET 10 桌面运行时，下载后可直接双击运行。系统版本要求见 [Microsoft 的 .NET 支持列表](https://learn.microsoft.com/zh-cn/dotnet/core/install/windows#supported-versions)。
 
 ## 使用方法
